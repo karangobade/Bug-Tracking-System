@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bug Tracker{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+        nav {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        nav .brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        nav .links a {
+            margin-left: 1.5rem;
+            opacity: 0.9;
+        }
+        nav .links a:hover { opacity: 1; text-decoration: underline; }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .flash {
+            padding: 0.75rem 1.2rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .flash.success { background: #d1fae5; color: #065f46; }
+        .flash.danger { background: #fee2e2; color: #991b1b; }
+        .flash.warning { background: #fef3c7; color: #92400e; }
+        .flash.info { background: #dbeafe; color: #1e40af; }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 0.3rem; }
+        h2 { font-size: 1.3rem; margin-bottom: 1rem; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1.1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+        .btn:hover { opacity: 0.88; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-success { background: #059669; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        form label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        form input, form textarea, form select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        form textarea { min-height: 120px; resize: vertical; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; }
+        th { color: #6b7280; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+        tr:hover { background: #f9fafb; }
+
+        .badge {
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            display: inline-block;
+        }
+        .badge-Open { background: #ef4444; }
+        .badge-InProgress, .badge-In.Progress { background: #f59e0b; }
+        .badge-Resolved { background: #10b981; }
+        .badge-Closed { background: #6b7280; }
+
+        .badge-Low { background: #6b7280; }
+        .badge-Medium { background: #3b82f6; }
+        .badge-High { background: #f97316; }
+        .badge-Critical { background: #dc2626; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-box {
+            background: white;
+            border-radius: 10px;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .stat-box .num { font-size: 1.8rem; font-weight: 700; }
+        .stat-box .label { font-size: 0.8rem; color: #6b7280; margin-top: 0.2rem; }
+
+        .filters { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center; }
+        .filters select { width: auto; margin-bottom: 0; padding: 0.4rem 0.8rem; }
+
+        .auth-box {
+            max-width: 400px;
+            margin: 4rem auto;
+        }
+        .top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+
+        .meta { color: #6b7280; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}" class="brand">🐞 Bug Tracker</a>
+        <div class="links">
+            {% if session.get('user_id') %}
+                <span>Hi, {{ session.get('username') }}</span>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('new_bug') }}">+ New Bug</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
